@@ -12,6 +12,8 @@ import { IncidentsView } from './components/IncidentsView';
 import { ArchitectureView } from './components/ArchitectureView';
 import { LandingView } from './components/LandingView';
 import { SettingsView } from './components/SettingsView';
+import { IncidentReplayView } from './components/IncidentReplayView';
+import { ResolutionRunbookView } from './components/ResolutionRunbookView';
 import { ToastContainer, ToastMessage } from './components/Toast';
 
 import {
@@ -20,7 +22,9 @@ import {
   LogEntry,
   MetricDataPoint,
   DeploymentEvent,
-  AIInvestigationReport
+  AIInvestigationReport,
+  IncidentReplayResult,
+  ResolutionRunbook
 } from './types';
 import { apiClient } from './services/apiClient';
 import {
@@ -46,6 +50,7 @@ export function App() {
   const [isInvestigating, setIsInvestigating] = useState<boolean>(false);
   const [logFilterCategory, setLogFilterCategory] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [runbook, setRunbook] = useState<ResolutionRunbook | null>(null);
 
   const addToast = (type: 'success' | 'warning' | 'error' | 'info', title: string, message: string) => {
     const id = `toast-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`;
@@ -148,6 +153,20 @@ export function App() {
     setActiveTab('logs');
   };
 
+  const handleGenerateRunbook = async () => {
+    setActiveTab('runbook');
+    addToast('info', 'Generating Runbook', 'Creating resolution procedures...');
+    try {
+      const res = await apiClient.generateRunbook(INITIAL_INCIDENT.id);
+      if (res.runbook) {
+        setRunbook(res.runbook);
+        addToast('success', 'Runbook Generated', 'Resolution procedures ready for execution');
+      }
+    } catch (e) {
+      addToast('error', 'Generation Failed', 'Failed to generate resolution runbook');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#070A12] text-slate-100 font-sans flex flex-col antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
       {/* Toast Notifications */}
@@ -241,6 +260,21 @@ export function App() {
             <IncidentReportView
               incident={incidents[0] || INITIAL_INCIDENT}
               report={aiReport}
+              onShowToast={addToast}
+            />
+          )}
+
+          {activeTab === 'replay' && (
+            <IncidentReplayView
+              incident={incidents[0] || INITIAL_INCIDENT}
+              onShowToast={addToast}
+              onGenerateRunbook={handleGenerateRunbook}
+            />
+          )}
+
+          {activeTab === 'runbook' && runbook && (
+            <ResolutionRunbookView
+              runbook={runbook}
               onShowToast={addToast}
             />
           )}

@@ -7,7 +7,9 @@ import {
   FingerprintCluster,
   EvidenceCorrelationNode,
   AIInvestigationReport,
-  AgentInvestigationStep
+  AgentInvestigationStep,
+  IncidentReplayResult,
+  ResolutionRunbook
 } from '../types';
 
 export const INITIAL_SERVICES: Microservice[] = [
@@ -614,4 +616,222 @@ export async function processPayment(paymentReq: PaymentRequest) {
   },
   generatedAt: '2026-08-30T14:34:12 UTC',
   investigationSteps: INITIAL_INVESTIGATION_STEPS
+};
+
+export const MOCK_INCIDENT_REPLAY_RESULT: IncidentReplayResult = {
+  incidentId: 'inc-9482',
+  replayId: 'replay-' + Date.now(),
+  timestamp: new Date().toISOString(),
+  status: 'failed',
+  replayedRequests: 50,
+  successfulRequests: 0,
+  failedRequests: 50,
+  averageLatencyMs: 28450,
+  errorRate: 100,
+  findings: [
+    'Reproduced database connection pool exhaustion',
+    'All 50 replayed requests timed out after 30s',
+    'HikariCP pool saturated at 20/20 connections',
+    'Error pattern matches original incident exactly',
+    'Root cause successfully reproduced in controlled environment'
+  ],
+  reproducedRootCause: true,
+  confidence: 98,
+  details: {
+    endpoint: 'POST /api/payments',
+    method: 'POST',
+    samplePayload: {
+      amount: 49.00,
+      currency: 'USD',
+      userId: 'usr_8819',
+      items: [{ id: 'item_1', quantity: 2 }]
+    },
+    expectedBehavior: 'Payment processed successfully with 200 OK response within 200ms',
+    actualBehavior: 'Connection timeout after 30,000ms with HTTP 500 error',
+    errorLogs: [
+      'HikariPool-1 - Connection is not available, request timed out after 30002ms',
+      'PoolExhaustedException: HikariPool-1 [active=20, idle=0, waiting=50, max=20]',
+      'TransactionSystemException: Could not commit JPA transaction'
+    ]
+  }
+};
+
+export const MOCK_RESOLUTION_RUNBOOK: ResolutionRunbook = {
+  incidentId: 'inc-9482',
+  runbookId: 'runbook-' + Date.now(),
+  generatedAt: new Date().toISOString(),
+  title: 'Database Connection Pool Exhaustion - Resolution Runbook',
+  severity: 'CRITICAL',
+  rootCause: 'Database Connection Pool Exhaustion',
+  estimatedResolutionTime: '15-30 minutes',
+  steps: [
+    {
+      stepNumber: 1,
+      title: 'Immediate Rollback to v2.4.0',
+      description: 'Revert payment-service to stable version v2.4.0 to eliminate synchronous audit queries',
+      actionType: 'immediate',
+      estimatedTime: '5 minutes',
+      complexity: 'low',
+      commands: [
+        'kubectl rollout undo deployment/payment-service',
+        'kubectl get pods -l app=payment-service -w'
+      ],
+      verification: 'Verify payment-service pods are running v2.4.0 and error rate drops below 0.1%',
+      owner: 'Platform Engineering',
+      dependencies: []
+    },
+    {
+      stepNumber: 2,
+      title: 'Increase Database Connection Pool Size',
+      description: 'Update HikariCP configuration to increase maximum pool size from 20 to 60 connections',
+      actionType: 'immediate',
+      estimatedTime: '10 minutes',
+      complexity: 'low',
+      codeChanges: [
+        {
+          filename: 'config/database.yaml',
+          description: 'Increase HikariCP pool capacity',
+          codeBefore: `datasource:
+  hikari:
+    maximum-pool-size: 20
+    minimum-idle: 5
+    connection-timeout: 30000`,
+          codeAfter: `datasource:
+  hikari:
+    maximum-pool-size: 60
+    minimum-idle: 15
+    connection-timeout: 5000
+    leak-detection-threshold: 4000`
+        }
+      ],
+      verification: 'Verify pool configuration is applied and connections are available',
+      owner: 'Database Engineering',
+      dependencies: [1]
+    },
+    {
+      stepNumber: 3,
+      title: 'Implement Asynchronous Audit Logging',
+      description: 'Refactor ledger audit writes to execute asynchronously via message queue',
+      actionType: 'intermediate',
+      estimatedTime: '2-4 hours',
+      complexity: 'high',
+      codeChanges: [
+        {
+          filename: 'src/services/PaymentProcessor.ts',
+          description: 'Move audit logging to async queue',
+          codeBefore: `// Synchronous blocking audit logger
+export async function processPayment(paymentReq: PaymentRequest) {
+  const result = await db.payments.create(paymentReq);
+  
+  for (const item of paymentReq.lineItems) {
+    await db.auditLedger.insert({ paymentId: result.id, item });
+  }
+  return result;
+}`,
+          codeAfter: `// Async queue-based audit logger
+export async function processPayment(paymentReq: PaymentRequest) {
+  const result = await db.payments.create(paymentReq);
+  
+  await auditQueue.add('record-ledger', {
+    paymentId: result.id,
+    items: paymentReq.lineItems,
+    timestamp: new Date().toISOString()
+  });
+  
+  return result;
+}`
+        }
+      ],
+      verification: 'Verify audit records are processed asynchronously without blocking payment requests',
+      owner: 'Backend Engineering',
+      dependencies: [2]
+    },
+    {
+      stepNumber: 4,
+      title: 'Add Circuit Breaker Pattern',
+      description: 'Implement circuit breaker around database acquisitions to prevent cascading failures',
+      actionType: 'long_term',
+      estimatedTime: '1-2 days',
+      complexity: 'high',
+      verification: 'Verify circuit breaker trips under sustained failure and recovers when database is healthy',
+      owner: 'Backend Engineering',
+      dependencies: [3]
+    }
+  ],
+  verificationCriteria: [
+    {
+      id: 'vc-1',
+      metric: 'Error Rate',
+      threshold: '< 0.1%',
+      description: 'Payment API error rate must return to baseline levels',
+      verificationMethod: 'automated'
+    },
+    {
+      id: 'vc-2',
+      metric: 'P95 Latency',
+      threshold: '< 200ms',
+      description: '95th percentile latency should be under 200ms',
+      verificationMethod: 'automated'
+    },
+    {
+      id: 'vc-3',
+      metric: 'DB Pool Utilization',
+      threshold: '< 80%',
+      description: 'Database connection pool utilization should remain below 80%',
+      verificationMethod: 'automated'
+    },
+    {
+      id: 'vc-4',
+      metric: 'Manual Verification',
+      threshold: 'Pass',
+      description: 'Manual verification of payment processing functionality',
+      verificationMethod: 'manual'
+    }
+  ],
+  rollbackPlan: {
+    triggerConditions: [
+      'Error rate increases above 5% after changes',
+      'P95 latency exceeds 1s for 5 consecutive minutes',
+      'Database connection pool saturation > 90%',
+      'Payment processing success rate drops below 95%'
+    ],
+    steps: [
+      'Execute kubectl rollout undo deployment/payment-service',
+      'Revert database.yaml configuration changes',
+      'Disable async audit queue worker',
+      'Verify system returns to previous stable state'
+    ],
+    estimatedRollbackTime: '5 minutes',
+    successCriteria: [
+      'Error rate returns to pre-change baseline',
+      'Latency returns to pre-change baseline',
+      'All payment-service pods are healthy'
+    ]
+  },
+  prerequisites: [
+    'Access to Kubernetes cluster with payment-service deployment',
+    'Database configuration write permissions',
+    'Message queue (RabbitMQ/BullMQ) available for async processing',
+    'Monitoring and alerting system operational',
+    'Backup of current configuration files'
+  ],
+  riskAssessment: {
+    overallRisk: 'MEDIUM',
+    impactAreas: [
+      'Payment processing service',
+      'Database connection pool',
+      'Audit logging system performance'
+    ],
+    potentialSideEffects: [
+      'Temporary service disruption during rollback',
+      'Audit records may have slight delay in processing',
+      'Increased database connection usage'
+    ],
+    mitigationStrategies: [
+      'Perform changes during low-traffic period',
+      'Monitor system metrics continuously during deployment',
+      'Have rollback plan ready and tested',
+      'Gradual rollout using canary deployment'
+    ]
+  }
 };

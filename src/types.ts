@@ -168,3 +168,82 @@ export interface AIInvestigationReport {
   generatedAt: string;
   investigationSteps: AgentInvestigationStep[];
 }
+
+export interface IncidentReplayResult {
+  incidentId: string;
+  replayId: string;
+  timestamp: string;
+  status: 'success' | 'failed' | 'partial';
+  replayedRequests: number;
+  successfulRequests: number;
+  failedRequests: number;
+  averageLatencyMs: number;
+  errorRate: number;
+  findings: string[];
+  reproducedRootCause: boolean;
+  confidence: number;
+  details: {
+    endpoint: string;
+    method: string;
+    samplePayload: any;
+    expectedBehavior: string;
+    actualBehavior: string;
+    errorLogs: string[];
+  };
+}
+
+export interface ResolutionRunbook {
+  incidentId: string;
+  runbookId: string;
+  generatedAt: string;
+  title: string;
+  severity: IncidentSeverity;
+  rootCause: string;
+  estimatedResolutionTime: string;
+  steps: ResolutionStep[];
+  verificationCriteria: VerificationCriteria[];
+  rollbackPlan: RollbackPlan;
+  prerequisites: string[];
+  riskAssessment: RiskAssessment;
+}
+
+export interface ResolutionStep {
+  stepNumber: number;
+  title: string;
+  description: string;
+  actionType: 'immediate' | 'intermediate' | 'long_term';
+  estimatedTime: string;
+  complexity: 'low' | 'medium' | 'high';
+  commands?: string[];
+  codeChanges?: {
+    filename: string;
+    description: string;
+    codeBefore: string;
+    codeAfter: string;
+  }[];
+  verification: string;
+  owner: string;
+  dependencies: number[];
+}
+
+export interface VerificationCriteria {
+  id: string;
+  metric: string;
+  threshold: string;
+  description: string;
+  verificationMethod: 'automated' | 'manual';
+}
+
+export interface RollbackPlan {
+  triggerConditions: string[];
+  steps: string[];
+  estimatedRollbackTime: string;
+  successCriteria: string[];
+}
+
+export interface RiskAssessment {
+  overallRisk: 'LOW' | 'MEDIUM' | 'HIGH';
+  impactAreas: string[];
+  potentialSideEffects: string[];
+  mitigationStrategies: string[];
+}

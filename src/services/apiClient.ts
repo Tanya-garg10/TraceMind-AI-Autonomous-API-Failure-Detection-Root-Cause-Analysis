@@ -5,7 +5,9 @@ import {
   MetricDataPoint,
   DeploymentEvent,
   AIInvestigationReport,
-  RecommendedFixAction
+  RecommendedFixAction,
+  IncidentReplayResult,
+  ResolutionRunbook
 } from '../types';
 import {
   INITIAL_SERVICES,
@@ -15,7 +17,9 @@ import {
   INITIAL_METRICS_SERIES,
   INITIAL_DEPLOYMENTS,
   INITIAL_AI_REPORT,
-  INITIAL_INVESTIGATION_STEPS
+  INITIAL_INVESTIGATION_STEPS,
+  MOCK_INCIDENT_REPLAY_RESULT,
+  MOCK_RESOLUTION_RUNBOOK
 } from '../data/mockData';
 
 export const apiClient = {
@@ -156,6 +160,48 @@ export const apiClient = {
       return {
         success: true,
         message: 'System reset to operational (Fallback mode)'
+      };
+    }
+  },
+
+  async replayIncident(incidentId: string): Promise<{ success: boolean; replay: IncidentReplayResult }> {
+    try {
+      const res = await fetch(`/api/incidents/${incidentId}/replay`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      if (!res.ok) throw new Error('Incident replay failed');
+      return await res.json();
+    } catch (e) {
+      return {
+        success: true,
+        replay: {
+          ...MOCK_INCIDENT_REPLAY_RESULT,
+          incidentId,
+          replayId: `replay-${Date.now()}`,
+          timestamp: new Date().toISOString()
+        }
+      };
+    }
+  },
+
+  async generateRunbook(incidentId: string): Promise<{ success: boolean; runbook: ResolutionRunbook }> {
+    try {
+      const res = await fetch(`/api/incidents/${incidentId}/runbook`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      if (!res.ok) throw new Error('Runbook generation failed');
+      return await res.json();
+    } catch (e) {
+      return {
+        success: true,
+        runbook: {
+          ...MOCK_RESOLUTION_RUNBOOK,
+          incidentId,
+          runbookId: `runbook-${Date.now()}`,
+          generatedAt: new Date().toISOString()
+        }
       };
     }
   }

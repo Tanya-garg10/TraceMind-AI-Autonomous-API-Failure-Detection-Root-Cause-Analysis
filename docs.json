@@ -1,0 +1,35 @@
+{
+  "tabs": [
+    {
+      "tab": "Getting Started",
+      "groups": [
+        {
+          "group": "Introduction",
+          "pages": ["introduction", "quickstart"]
+        }
+      ]
+    },
+    {
+      "tab": "Features",
+      "groups": [
+        {
+          "group": "Core Features",
+          "pages": ["incident-detection", "root-cause-analysis", "incident-replay", "resolution-runbook"]
+        }
+      ]
+    },
+    {
+      "tab": "Reference",
+      "groups": [
+        {
+          "group": "API Reference",
+          "pages": ["api-reference"]
+        },
+        {
+          "group": "Support",
+          "pages": ["troubleshooting", "changelog"]
+        }
+      ]
+    }
+  ]
+}

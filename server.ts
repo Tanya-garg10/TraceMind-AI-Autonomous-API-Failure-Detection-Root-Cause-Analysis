@@ -13,7 +13,9 @@ import {
   INITIAL_FINGERPRINTS,
   INITIAL_EVIDENCE_CHAIN,
   INITIAL_AI_REPORT,
-  INITIAL_INVESTIGATION_STEPS
+  INITIAL_INVESTIGATION_STEPS,
+  MOCK_INCIDENT_REPLAY_RESULT,
+  MOCK_RESOLUTION_RUNBOOK
 } from './src/data/mockData';
 import {
   Microservice,
@@ -21,7 +23,9 @@ import {
   LogEntry,
   MetricDataPoint,
   DeploymentEvent,
-  AIInvestigationReport
+  AIInvestigationReport,
+  IncidentReplayResult,
+  ResolutionRunbook
 } from './src/types';
 
 dotenv.config();
@@ -443,6 +447,58 @@ Return JSON:
     res.json({
       success: true,
       patch: matchRec.suggestedPatch
+    });
+  });
+
+  // POST /api/incidents/:id/replay - Trigger incident replay
+  app.post('/api/incidents/:id/replay', async (req, res) => {
+    const incidentId = req.params.id;
+    const incident = currentIncidents.find(inc => inc.id === incidentId);
+
+    if (!incident) {
+      return res.status(404).json({ success: false, error: 'Incident not found' });
+    }
+
+    // Simulate incident replay with delay
+    await delay(2000);
+
+    const replayResult: IncidentReplayResult = {
+      ...MOCK_INCIDENT_REPLAY_RESULT,
+      incidentId,
+      replayId: `replay-${Date.now()}`,
+      timestamp: new Date().toISOString()
+    };
+
+    res.json({
+      success: true,
+      replay: replayResult
+    });
+  });
+
+  // POST /api/incidents/:id/runbook - Generate resolution runbook
+  app.post('/api/incidents/:id/runbook', async (req, res) => {
+    const incidentId = req.params.id;
+    const incident = currentIncidents.find(inc => inc.id === incidentId);
+
+    if (!incident) {
+      return res.status(404).json({ success: false, error: 'Incident not found' });
+    }
+
+    // Simulate runbook generation with delay
+    await delay(1500);
+
+    const runbook: ResolutionRunbook = {
+      ...MOCK_RESOLUTION_RUNBOOK,
+      incidentId,
+      runbookId: `runbook-${Date.now()}`,
+      generatedAt: new Date().toISOString(),
+      rootCause: currentAIReport.rootCause,
+      severity: incident.severity
+    };
+
+    res.json({
+      success: true,
+      runbook
     });
   });
 

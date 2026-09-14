@@ -10,6 +10,8 @@
 - **Real-time Incident Detection**: Automatically detects API failures and service degradation
 - **AI-Powered Root Cause Analysis**: Uses Gemini AI to analyze logs, metrics, and deployment data
 - **Parallel Evidence Investigation**: Investigates multiple data sources simultaneously
+- **Incident Replay**: Reproduce incident conditions in a controlled environment to verify root causes
+- **Resolution Runbook**: Generate automated, step-by-step remediation procedures with verification criteria
 - **Interactive Dashboard**: Modern, dark-themed UI with real-time metrics and visualizations
 - **Log Explorer**: Advanced filtering and search capabilities for log analysis
 - **Service Health Monitoring**: Track microservice health status across your infrastructure
@@ -92,6 +94,8 @@ npm start
 - `POST /api/demo/trigger-incident` - Simulate an incident
 - `POST /api/demo/reset-incident` - Reset system to healthy state
 - `POST /api/incidents/:id/investigate` - Trigger AI investigation
+- `POST /api/incidents/:id/replay` - Trigger incident replay
+- `POST /api/incidents/:id/runbook` - Generate resolution runbook
 - `POST /api/ai/analyze` - Direct AI analysis endpoint
 - `POST /api/ai/recommend-fix` - Get code fix recommendations
 

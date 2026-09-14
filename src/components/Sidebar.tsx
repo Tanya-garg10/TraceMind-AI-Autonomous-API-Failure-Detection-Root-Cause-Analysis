@@ -10,7 +10,9 @@ import {
   Settings,
   Layers,
   FileText,
-  Activity
+  Activity,
+  Play,
+  BookOpen
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -42,6 +44,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
       highlight: true,
       pulse: isIncidentActive
     },
+    { id: 'replay', label: 'Incident Replay', icon: Play, badge: 'NEW' },
+    { id: 'runbook', label: 'Resolution Runbook', icon: BookOpen, badge: 'NEW' },
     { id: 'logs', label: 'API Logs', icon: ScrollText },
     { id: 'metrics', label: 'Metrics', icon: LineChart },
     {

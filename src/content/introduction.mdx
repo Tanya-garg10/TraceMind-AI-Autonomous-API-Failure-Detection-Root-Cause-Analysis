@@ -1,0 +1,52 @@
+# Introduction
+
+TraceMind AI is an autonomous API failure detection and root cause analysis platform designed for modern microservices architectures. It uses AI-powered parallel investigation to automatically detect, diagnose, and provide actionable remediation for API incidents.
+
+## What is TraceMind AI?
+
+TraceMind AI is an intelligent SRE/DevOps assistant that:
+
+- **Detects API failures** in real-time across your microservices infrastructure
+- **Analyzes incidents** using parallel log, metric, and deployment investigation
+- **Identifies root causes** with high confidence using Gemini AI reasoning
+- **Generates resolution runbooks** with step-by-step remediation procedures
+- **Provides code fixes** through automated patch generation
+
+## Key Capabilities
+
+### Real-time Incident Detection
+Automatically monitors API endpoints and service health to detect anomalies, error rate spikes, and latency degradation.
+
+### AI-Powered Root Cause Analysis
+Leverages Google Gemini AI to analyze telemetry data and identify the technical root cause with confidence scoring.
+
+### Parallel Evidence Investigation
+Simultaneously investigates logs, metrics, and deployment events to build a comprehensive evidence chain.
+
+### Incident Replay
+Reproduces incident conditions in a controlled environment to verify root causes and test potential fixes.
+
+### Resolution Runbook Generation
+Creates detailed, actionable resolution procedures with verification criteria and rollback plans.
+
+## Architecture
+
+TraceMind AI consists of:
+
+- **Frontend**: React 19 with TypeScript and Tailwind CSS 4
+- **Backend**: Express.js server with Vite integration
+- **AI Engine**: Google Gemini AI (@google/genai) for intelligent analysis
+- **Data Store**: In-memory state with mock data for demonstration
+- **API Layer**: RESTful endpoints for incident management and AI operations
+
+## Use Cases
+
+- **SRE Teams**: Automate incident investigation and reduce MTTR (Mean Time To Resolution)
+- **DevOps Engineers**: Get actionable insights for deployment-related issues
+- **Platform Teams**: Monitor microservice health and detect cascading failures
+- **Development Teams**: Understand production issues through detailed analysis
+
+## Getting Help
+
+For detailed setup instructions, see the [Quickstart](quickstart.md) guide.
+For troubleshooting common issues, see the [Troubleshooting](troubleshooting.md) page.
